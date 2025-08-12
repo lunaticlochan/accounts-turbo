@@ -1,0 +1,70 @@
+# Base node image for all stages
+FROM node:lts AS builder
+
+# Install required packages for NestJS and TypeORM
+RUN apt-get update && apt-get install -y openssl curl \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Install pnpm and NestJS CLI globally
+RUN npm install -g pnpm@9.0.0 @nestjs/cli
+
+# Set the working directory
+WORKDIR /usr/src/app
+
+# Copy root package files first for better layer caching
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
+
+# Copy backend app package.json only (no individual lock file)
+COPY apps/backend/package.json apps/backend/
+
+# Install dependencies (including dev dependencies for building)
+RUN pnpm install --frozen-lockfile
+
+# Copy backend source code
+COPY apps/backend/ apps/backend/
+
+# Build the NestJS backend application
+# Install dependencies locally in backend for build
+RUN cd apps/backend && pnpm install --frozen-lockfile
+# Build using local NestJS CLI
+RUN cd apps/backend && npx nest build
+
+# Production stage
+FROM node:lts-alpine AS production
+
+# Install required packages for runtime
+RUN apk add --no-cache openssl curl
+
+# Install pnpm globally
+RUN npm install -g pnpm@9.0.0
+
+# Create app directory
+WORKDIR /usr/src/app
+
+# Copy package files
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
+COPY apps/backend/package.json apps/backend/
+
+# Install only production dependencies
+RUN pnpm install --frozen-lockfile --prod
+
+# Copy built application from builder stage
+COPY --from=builder /usr/src/app/apps/backend/dist apps/backend/dist/
+
+# Create non-root user
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nestjs -u 1001
+
+# Change ownership of the app directory
+RUN chown -R nestjs:nodejs /usr/src/app
+USER nestjs
+
+# Expose the port
+EXPOSE 3000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD curl -f http://localhost:3000/ || exit 1
+
+# Start the application
+CMD ["node", "apps/backend/dist/main.js"]

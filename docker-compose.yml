@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: turbo-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-turbo_db}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password123}
+    ports:
+      - "${POSTGRES_EXTERNAL_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Backend API - Local Development
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/dockerfile.txt
+    container_name: turbo-backend
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - PORT=${BACKEND_PORT:-3000}
+      - DB_HOST=${POSTGRES_HOST:-postgres}
+      - DB_PORT=${POSTGRES_PORT:-5432}
+      - DB_USERNAME=${POSTGRES_USER:-postgres}
+      - DB_PASSWORD=${POSTGRES_PASSWORD:-password123}
+      - DB_DATABASE=${POSTGRES_DB:-turbo_db}
+      - API_KEY=${API_KEY:-acc_tracker_2025_secure_key_xyz789}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:5173,http://localhost:8081,http://127.0.0.1:5173,http://127.0.0.1:8081}
+    ports:
+      - "${BACKEND_EXTERNAL_PORT:-8080}:${BACKEND_PORT:-3000}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Frontend Web App - Local Development
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/frontend/dockerfile.txt
+      args:
+        - VITE_API_BASE_URL=http://localhost:${BACKEND_EXTERNAL_PORT:-8080}
+        - VITE_API_KEY=${API_KEY:-acc_tracker_2025_secure_key_xyz789}
+        - VITE_NODE_ENV=${NODE_ENV:-development}
+    container_name: turbo-frontend
+    ports:
+      - "${FRONTEND_EXTERNAL_PORT:-8081}:${FRONTEND_PORT:-80}"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

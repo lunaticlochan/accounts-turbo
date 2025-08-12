@@ -1,0 +1,222 @@
+/* App.css - Professional, responsive styling */
+
+/* Prevent loading glitches */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Smooth transitions to prevent glitches */
+* {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Loading states */
+.loading {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.loaded {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Responsive typography */
+@media (max-width: 600px) {
+  .MuiTypography-h4 {
+    font-size: 1.8rem !important;
+  }
+  
+  .MuiTypography-h5 {
+    font-size: 1.4rem !important;
+  }
+  
+  .MuiTypography-h6 {
+    font-size: 1.1rem !important;
+  }
+}
+
+/* Responsive containers */
+@media (max-width: 768px) {
+  .MuiContainer-root {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a1a1a1;
+}
+
+/* Hide scrollbars for transaction lists */
+.hide-scrollbar {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none; /* WebKit */
+}
+
+/* Professional shadows */
+.professional-card {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+  border-radius: 12px !important;
+  transition: box-shadow 0.3s ease !important;
+}
+
+.professional-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Mobile responsive fixes */
+@media (max-width: 600px) {
+  .MuiTabs-root {
+    min-height: 48px;
+  }
+  
+  .MuiTab-root {
+    min-width: auto !important;
+    padding: 6px 8px !important;
+    font-size: 0.75rem !important;
+  }
+  
+  .MuiSvgIcon-root {
+    font-size: 1.2rem !important;
+  }
+}
+
+/* Tablet responsive */
+@media (min-width: 601px) and (max-width: 960px) {
+  .MuiContainer-maxWidthLg {
+    max-width: 100% !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+}
+
+/* Animation for smooth page transitions */
+.page-transition {
+  animation: fadeInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Smooth tab transitions */
+.tab-content-enter {
+  opacity: 0;
+  transform: translateY(20px) scale(0.98);
+}
+
+.tab-content-enter-active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tab-content-exit {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.tab-content-exit-active {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.98);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+/* Loading skeleton animation */
+@keyframes skeleton-loading {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200px 100%;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+/* Enhanced transaction cards */
+.transaction-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.transaction-card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Smooth hover effects for icons */
+.transaction-avatar {
+  transition: all 0.3s ease !important;
+}
+
+.transaction-card:hover .transaction-avatar {
+  transform: scale(1.1) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Enhanced chip styling */
+.transaction-chip {
+  transition: all 0.2s ease !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.transaction-chip:hover {
+  transform: scale(1.05) !important;
+}
+
+/* Responsive transaction cards */
+@media (max-width: 600px) {
+  .transaction-card {
+    margin-bottom: 12px !important;
+  }
+  
+  .transaction-card .MuiCardContent-root {
+    padding: 12px !important;
+  }
+  
+  .transaction-avatar {
+    width: 36px !important;
+    height: 36px !important;
+  }
+}
