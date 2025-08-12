@@ -7,6 +7,9 @@ import { ExpenseModule } from './expense/expense.module';
 import { IncomeModule } from './income/income.module';
 import { ChitFundModule } from './chit-fund/chit-fund.module';
 import { DebtModule } from './debt/debt.module';
+import { SecurityModule } from './common/security/security.module';
+import { HealthModule } from './health/health.module';
+import { AppLoggerService } from './common/services/logger.service';
 import { Expense } from './expense/entities/expense.entity';
 import { Income } from './income/entities/income.entity';
 import { ChitFund } from './chit-fund/entities/chit-fund.entity';
@@ -39,12 +42,14 @@ import { DebtTransaction } from './debt/entities/debt-transaction.entity';
       }),
       inject: [ConfigService],
     }),
+    SecurityModule, // Security features including rate limiting
+    HealthModule, // Health check endpoints
     ExpenseModule,
     IncomeModule,
     ChitFundModule,
     DebtModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, AppLoggerService],
 })
 export class AppModule {}

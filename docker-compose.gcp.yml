@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  # Cloud SQL Proxy for connecting to GCP database locally
+  cloud-sql-proxy:
+    image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.7.0
+    command:
+      - "/cloud-sql-proxy"
+      - "--structured-logs"
+      - "--port=5432"
+      - "${GCP_DB_CONNECTION_NAME}"
+    ports:
+      - "5432:5432"
+    volumes:
+      - ${GCP_SA_KEY_FILE}:/config
+    environment:
+      - GOOGLE_APPLICATION_CREDENTIALS=/config
+    restart: unless-stopped
+
+  # Backend connected to GCP database
+  backend-gcp:
+    build:
+      context: .
+      dockerfile: apps/backend/dockerfile.txt
+    container_name: turbo-backend-gcp
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - DB_HOST=cloud-sql-proxy
+      - DB_PORT=5432
+      - DB_USERNAME=${GCP_DB_USERNAME}
+      - DB_PASSWORD=${GCP_DB_PASSWORD}
+      - DB_DATABASE=${GCP_DB_DATABASE}
+      - API_KEY=${API_KEY}
+      - CORS_ORIGINS=http://localhost:8081,http://127.0.0.1:8081
+    ports:
+      - "8080:3000"
+    depends_on:
+      - cloud-sql-proxy
+    restart: unless-stopped
+
+  # Frontend
+  frontend-gcp:
+    build:
+      context: .
+      dockerfile: apps/frontend/dockerfile.txt
+      args:
+        - VITE_API_BASE_URL=http://localhost:8080
+        - VITE_API_KEY=${API_KEY}
+        - VITE_NODE_ENV=development
+    container_name: turbo-frontend-gcp
+    ports:
+      - "8081:80"
+    restart: unless-stopped

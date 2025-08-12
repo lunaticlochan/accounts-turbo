@@ -31,7 +31,44 @@ export const API_KEY = import.meta.env.VITE_API_KEY || 'acc_tracker_2025_secure_
 export const getApiHeaders = () => ({
   'Content-Type': 'application/json',
   'x-api-key': API_KEY,
+  'X-Requested-With': 'XMLHttpRequest', // Security: Helps prevent CSRF
+  'Accept': 'application/json',
 });
+
+// Enhanced fetch wrapper with error handling and security
+export const apiCall = async (
+  endpoint: string, 
+  options: RequestInit = {}
+): Promise<any> => {
+  const url = `${API_BASE_URL}${endpoint}`;
+  
+  const defaultOptions: RequestInit = {
+    headers: getApiHeaders(),
+    credentials: 'omit', // Don't send cookies for API key auth
+    ...options,
+  };
+
+  // Merge headers if custom headers are provided
+  if (options.headers) {
+    defaultOptions.headers = {
+      ...defaultOptions.headers,
+      ...options.headers,
+    };
+  }
+
+  try {
+    const response = await fetch(url, defaultOptions);
+    
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
+    
+    return await response.json();
+  } catch (error) {
+    console.error(`API call failed for ${endpoint}:`, error);
+    throw error;
+  }
+};
 
 // For debugging
 console.log('API Base URL:', API_BASE_URL);

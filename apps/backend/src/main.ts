@@ -1,11 +1,38 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import helmet from 'helmet';
+import * as compression from 'compression';
 import { AppModule } from './app.module';
 import { ApiKeyGuard } from './common/guards/api-key.guard';
+import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
+import { AppLoggerService } from './common/services/logger.service';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  
+  // Security: Helmet for setting various HTTP headers
+  app.use(helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        scriptSrc: ["'self'"],
+        objectSrc: ["'none'"],
+        upgradeInsecureRequests: [],
+      },
+    },
+    crossOriginEmbedderPolicy: false, // For Swagger UI
+  }));
+
+  // Performance: Enable gzip compression
+  app.use(compression());
+
+  // Initialize logger service
+  const logger = new AppLoggerService();
+
+  // Global request logging
+  app.useGlobalInterceptors(new LoggingInterceptor(logger));
   
   // Get CORS origins from environment variables
   const corsOrigins = process.env.CORS_ORIGINS 
@@ -35,14 +62,16 @@ async function bootstrap() {
     allowedHeaders: ['Content-Type', 'Authorization', 'x-api-key'],
   });
   
-  // Global validation pipe
+  // Global validation pipe with enhanced security
   app.useGlobalPipes(new ValidationPipe({
     transform: true,
     whitelist: true,
+    forbidNonWhitelisted: true, // Reject requests with extra properties
+    disableErrorMessages: process.env.NODE_ENV === 'production', // Hide validation details in production
   }));
 
   // Global API Key protection for all endpoints
-  app.useGlobalGuards(new ApiKeyGuard());
+  app.useGlobalGuards(new ApiKeyGuard(logger));
 
   // Swagger configuration
   const config = new DocumentBuilder()

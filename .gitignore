@@ -48,3 +48,9 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+
+# Google Cloud Platform
+.env.gcp
+key.json
+service-account-key.json
+gcp-key.json
