@@ -21,7 +21,7 @@ git checkout dev
 
 ## Tech Stack
 
-- **Backend**: NestJS, TypeORM, PostgreSQL
+- **Backend**: NestJS, PostgreSQL
 - **Frontend**: React, TypeScript, Vite, Material-UI
 - **Infrastructure**: Docker, Turbo Monorepo
 
